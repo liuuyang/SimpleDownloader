@@ -1,0 +1,30 @@
+[package]
+name = "simpledownloader"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+btcore = { path = "../../btclient/btcore" }
+bilicore = { path = "../bilicore" }
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 系统原生「打开文件 / 选择文件夹」对话框
+rfd = "0.15"
+# 读剪贴板里的磁力链接
+arboard = "3"
+
+# 直接操作 WebView2 设置：关掉自带右键菜单和 F5/Ctrl+R 这类浏览器快捷键
+# 版本必须和 wry 用的保持一致（webview2-com 0.39 / windows-core 0.62）
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

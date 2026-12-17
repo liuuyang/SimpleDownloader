@@ -1,0 +1,21 @@
+[package]
+name = "sdcli"
+version = "0.1.0"
+edition = "2021"
+description = "SimpleDownloader 的命令行版：BT / 磁力链接 / B 站视频"
+
+[[bin]]
+name = "sdcli"
+path = "src/main.rs"
+
+[dependencies]
+btcore = { path = "../../btclient/btcore" }
+bilicore = { path = "../bilicore" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+anyhow = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"

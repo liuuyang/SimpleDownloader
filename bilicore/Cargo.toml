@@ -1,0 +1,13 @@
+[package]
+name = "bilicore"
+version = "0.1.0"
+edition = "2021"
+description = "B 站视频下载核心：解析 / WBI 签名 / durl 与 DASH 两条下载路 / ffmpeg 合并"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 同步阻塞的 HTTP 客户端，够用且比 reqwest 轻得多
+ureq = "2"
+# WBI 签名要算 md5
+md-5 = "0.10"

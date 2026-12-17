@@ -1,0 +1,20 @@
+# 构建产物
+target/
+**/target/
+src-tauri/gen/
+
+# 本地二进制 / 打包结果（发到 GitHub Releases，不进仓库）
+*.exe
+*.zip
+
+# 运行时产生
+downloads/
+settings.json
+*.log
+preview/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
