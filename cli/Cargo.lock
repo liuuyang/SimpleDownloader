@@ -248,7 +248,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bilicore"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "md-5",
  "serde",
@@ -2626,7 +2626,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "sdcli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "bilicore",

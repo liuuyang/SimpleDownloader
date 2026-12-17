@@ -85,7 +85,7 @@ fn usage() {
     println!();
     println!("B 站专用:");
     println!("  --qn <720|1080>      清晰度，默认 720（不需要 ffmpeg）");
-    println!("  --cookie <SESSDATA>  登录 cookie；也可以设环境变量 SESSDATA");
+    println!("  --cookie <SESSDATA>  登录 cookie；带不带 SESSDATA= 前缀都行，也可以设环境变量 SESSDATA");
     println!("  --ffmpeg <路径>      ffmpeg 的 exe 或所在目录，省略则自动找（D:\\dev\\ffmpeg → PATH）");
     println!();
     println!("  -h, --help           显示本帮助");
@@ -94,7 +94,7 @@ fn usage() {
     println!("  sdcli \"magnet:?xt=urn:btih:...\" -o D:\\Downloads");
     println!("  sdcli --limit 2048 debian.torrent");
     println!("  sdcli bili https://www.bilibili.com/video/BV1GJ411x7h7");
-    println!("  sdcli bili BV1GJ411x7h7 --qn 1080 --cookie \"SESSDATA_xxx\" -o D:\\Videos");
+    println!("  sdcli bili BV1GJ411x7h7 --qn 1080 --cookie \"SESSDATA=xxx\" -o D:\\Videos");
 }
 
 #[tokio::main]

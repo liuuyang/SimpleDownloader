@@ -1,6 +1,6 @@
 [package]
 name = "bilicore"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "B 站视频下载核心：解析 / WBI 签名 / durl 与 DASH 两条下载路 / ffmpeg 合并"
 

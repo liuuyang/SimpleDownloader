@@ -239,18 +239,25 @@ fn durl_path(
 
     let single = dir.join(format!("{safe}.{codec}"));
 
+    // 以服务器实际返回的 quality 为准，而不是我们请求的 qn
+    let real_qn = v
+        .pointer("/data/quality")
+        .and_then(|q| q.as_u64())
+        .unwrap_or(qn as u64);
+    let mut label = format!("{}{}", qn_name(real_qn), note);
+    if real_qn < qn as u64 {
+        label.push_str("（服务器只给到这个清晰度：检查 SESSDATA 是否失效）");
+    }
+
     if durl.len() == 1 {
         let url = durl[0]["url"].as_str().ok_or("durl 缺少 url")?;
-        set_detail(task, &format!("{} 单文件{}", qn_name(qn as u64), note));
+        set_detail(task, &format!("{label} 单文件"));
         download(agent, &ctx.cookie, url, &single, task, cancel)?;
         return Ok(single);
     }
 
     // 长视频会被切成几段，逐段下完再合并
-    set_detail(
-        task,
-        &format!("{} 共 {} 段{}", qn_name(qn as u64), durl.len(), note),
-    );
+    set_detail(task, &format!("{label} 共 {} 段", durl.len()));
     let mut parts = Vec::new();
     for (i, seg) in durl.iter().enumerate() {
         let url = seg["url"].as_str().ok_or("durl 缺少 url")?;
@@ -309,14 +316,15 @@ fn dash_path(
     let v_url = stream_url(video).ok_or("视频流缺少地址")?;
     let a_url = stream_url(audio).ok_or("音频流缺少地址")?;
     let real_qn = video["id"].as_u64().unwrap_or(qn as u64);
-    set_detail(
-        task,
-        &format!(
-            "{} {}",
-            qn_name(real_qn),
-            video["codecs"].as_str().unwrap_or("")
-        ),
+    let mut label = format!(
+        "{} {}",
+        qn_name(real_qn),
+        video["codecs"].as_str().unwrap_or("")
     );
+    if real_qn < qn as u64 {
+        label.push_str("（服务器只给到这个清晰度：检查 SESSDATA 是否失效）");
+    }
+    set_detail(task, &label);
 
     let v_tmp = dir.join(format!("{safe}.video.m4s"));
     let a_tmp = dir.join(format!("{safe}.audio.m4s"));
@@ -451,14 +459,31 @@ fn agent() -> ureq::Agent {
         .build()
 }
 
+/// 把用户填的 SESSDATA 变成合法的 Cookie 头。
+///
+/// 用户从浏览器里复制时常常只拿到值（`40bd18eb%2C1...`），少了 `SESSDATA=` 这个名，
+/// 直接当 Cookie 头发出去 B 站是不认的——表现为「明明填了 cookie，却只给 480P」。
+fn cookie_header(raw: &str) -> Option<String> {
+    let v = raw.trim().trim_matches(|c| c == '"' || c == '\'').trim();
+    let v = v.trim_end_matches(';').trim();
+    if v.is_empty() {
+        return None;
+    }
+    if v.contains('=') {
+        Some(v.to_string())
+    } else {
+        Some(format!("SESSDATA={v}"))
+    }
+}
+
 /// 只发请求 + 解析 JSON，不看 code（给 wbi_img 这种「未登录也有数据」的接口用）
 fn raw_json(agent: &ureq::Agent, cookie: &str, url: &str) -> Result<Value, String> {
     let mut req = agent
         .get(url)
         .set("Referer", "https://www.bilibili.com")
         .set("Origin", "https://www.bilibili.com");
-    if !cookie.trim().is_empty() {
-        req = req.set("Cookie", cookie);
+    if let Some(h) = cookie_header(cookie) {
+        req = req.set("Cookie", &h);
     }
     let resp = req.call().map_err(|e| format!("请求失败：{e}"))?;
     let text = resp.into_string().map_err(|e| format!("读取响应失败：{e}"))?;
@@ -655,8 +680,8 @@ fn download(
         .get(url)
         .set("Referer", "https://www.bilibili.com")
         .set("Origin", "https://www.bilibili.com");
-    if !cookie.trim().is_empty() {
-        req = req.set("Cookie", cookie);
+    if let Some(h) = cookie_header(cookie) {
+        req = req.set("Cookie", &h);
     }
     let resp = req.call().map_err(|e| format!("下载失败：{e}"))?;
     let len: u64 = resp
