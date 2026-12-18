@@ -4,7 +4,7 @@ version = "0.1.1"
 edition = "2021"
 
 [dependencies]
-btcore = { path = "../../btclient/btcore" }
+btcore = { path = "../btcore" }
 bilicore = { path = "../bilicore" }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }

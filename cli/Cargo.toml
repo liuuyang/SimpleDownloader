@@ -9,7 +9,7 @@ name = "sdcli"
 path = "src/main.rs"
 
 [dependencies]
-btcore = { path = "../../btclient/btcore" }
+btcore = { path = "../btcore" }
 bilicore = { path = "../bilicore" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 anyhow = "1"
